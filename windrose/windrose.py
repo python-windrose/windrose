@@ -483,6 +483,9 @@ class WindroseAxes(PolarAxes):
             number of sectors used to compute the windrose table. If not set,
             nsector=16, then each sector will be 360/16=22.5°, and the
             resulting computed table will be aligned with the cardinals points.
+        sectoroffset: float, optional
+            the offset for the sectors in degrees. By default, the offset is
+            zero and the first sector is centred on North.
         bins : 1D array or integer, optional
             number of bins, or a sequence of bins variable. If not set, bins=6,
             then bins=linspace(min(var), max(var), 6)
@@ -510,6 +513,7 @@ class WindroseAxes(PolarAxes):
             var,
             **kwargs,
         )
+        angles = angles - kwargs.pop("sectoroffset", 0) / 180 * np.pi
 
         # closing lines
         angles = np.hstack((angles, angles[-1] - 2 * np.pi / nsector))
@@ -559,6 +563,9 @@ class WindroseAxes(PolarAxes):
             number of sectors used to compute the windrose table. If not set,
             nsector=16, then each sector will be 360/16=22.5°, and the
             resulting computed table will be aligned with the cardinals points.
+        sectoroffset: float, optional
+            the offset for the sectors in degrees. By default, the offset is
+            zero and the first sector is centred on North.
         bins : 1D array or integer, optional
             number of bins, or a sequence of bins variable. If not set, bins=6,
             then bins=linspace(min(`var`), max(`var`), 6)
@@ -588,6 +595,7 @@ class WindroseAxes(PolarAxes):
         )
         kwargs.pop("facecolor", None)
         kwargs.pop("edgecolor", None)
+        angles = angles - kwargs.pop("sectoroffset", 0) / 180 * np.pi
 
         # closing lines
         angles = np.hstack((angles, angles[-1] - 2 * np.pi / nsector))

@@ -99,3 +99,15 @@ def test_windrose_incorrect_bins_in_combination_with_calm_limit():
 
     (msg,) = exc_info.value.args
     assert msg == "the lowest value in bins must be >= 2 (=calm_limits)"
+
+
+def test_contour_sectoroffset_matches_bar():
+    ax = WindroseAxes.from_ax()
+    ax.bar(wd, ws, nsector=16, sectoroffset=11.25)
+    rect = ax.patches_list[0]
+    bar_center = rect.get_x() + rect.get_width() / 2
+    for kind in ("contour", "contourf"):
+        ax = WindroseAxes.from_ax()
+        getattr(ax, kind)(wd, ws, nsector=16, sectoroffset=11.25)
+        theta = ax.patches_list[0].get_path().vertices[0, 0]
+        assert_allclose(theta, bar_center)

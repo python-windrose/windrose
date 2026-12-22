@@ -99,3 +99,18 @@ def test_windrose_incorrect_bins_in_combination_with_calm_limit():
 
     (msg,) = exc_info.value.args
     assert msg == "the lowest value in bins must be >= 2 (=calm_limits)"
+
+
+@pytest.mark.parametrize(
+    ("options", "expected_size"),
+    [({}, 8), ({"fontsize": 14}, 14), ({"prop": {"size": 12}}, 12)],
+)
+def test_set_legend_font_size(options, expected_size):
+    ax = WindroseAxes.from_ax()
+    try:
+        ax.bar(np.array([0, 90, 180, 270]), np.array([1, 3, 5, 7]))
+        legend = ax.set_legend(**options)
+        sizes = {label.get_fontsize() for label in legend.get_texts()}
+        assert sizes == {expected_size}
+    finally:
+        plt.close(ax.figure)

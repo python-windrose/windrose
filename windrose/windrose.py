@@ -293,7 +293,11 @@ class WindroseAxes(PolarAxes):
         if "borderaxespad" not in pyplot_arguments:
             pyplot_arguments["borderaxespad"] = -0.10
         legend = self.legend(**pyplot_arguments)
-        plt.setp(legend.get_texts(), fontsize=8)
+        if (
+            pyplot_arguments.get("fontsize") is None
+            and pyplot_arguments.get("prop") is None
+        ):
+            plt.setp(legend.get_texts(), fontsize=8)
         return legend
 
     def _init_plot(self, direction, var, **kwargs):

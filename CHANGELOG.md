@@ -8,6 +8,8 @@ in every released version.
 ### Version 1.x.x (unreleased)
 
 ## What's Changed
+* Respect `fontsize` and `prop` in `set_legend` while keeping the default
+  label size at 8 points (#284)
 * Fix issue where sometimes the plot sectors showed a straight line instead of a curved one (#137)
 * `wrscatter` now converts the wind direction from degrees to radians, so scatter
   plots use the same North-up, clockwise convention as the other plots (#99)

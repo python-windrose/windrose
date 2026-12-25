@@ -99,3 +99,59 @@ def test_windrose_incorrect_bins_in_combination_with_calm_limit():
 
     (msg,) = exc_info.value.args
     assert msg == "the lowest value in bins must be >= 2 (=calm_limits)"
+
+
+@pytest.mark.parametrize(
+    ("mode", "values"),
+    [
+        ("mean_values", [4, 6]),
+        ("weibull_factors", [(4, 2), (6, 2)]),
+    ],
+)
+@pytest.mark.parametrize("calm_limit", [None, 1])
+def test_normed_statistical_input(monkeypatch, mode, values, calm_limit):
+    # The two frequencies generate three and two samples after truncation.
+    speeds = iter([1, 2, 3, 4, 5])
+    monkeypatch.setattr("random.weibullvariate", lambda *_: next(speeds))
+    ax = WindroseAxes.from_ax()
+    ax.bar(
+        np.array([0, 90]),
+        np.array(values),
+        frequency=[0.00035, 0.00025],
+        normed=True,
+        calm_limit=calm_limit,
+        bins=[0 if calm_limit is None else 1, 4],
+        nsector=4,
+        **{mode: True},
+    )
+    plt.close(ax.figure)
+    assert_allclose(
+        ax._info["table"].sum(axis=0),
+        [60 if calm_limit is None else 40, 40, 0, 0],
+    )
+    if calm_limit is not None:
+        assert ax.calm_count == 20
+
+
+@pytest.mark.parametrize(
+    ("frequency", "message"),
+    [
+        (0, "frequency produced no simulated wind speeds"),
+        (0.00001, "frequency produced no simulated wind speeds"),
+        (0.0001, "No wind speeds exceed calm_limit"),
+    ],
+)
+def test_no_statistical_samples_to_plot(monkeypatch, frequency, message):
+    monkeypatch.setattr("random.weibullvariate", lambda *_: 1)
+    ax = WindroseAxes.from_ax()
+    with pytest.raises(ValueError, match=message):
+        ax.bar(
+            np.array([0]),
+            np.array([1.1]),
+            mean_values=True,
+            frequency=[frequency],
+            normed=True,
+            calm_limit=1,
+            bins=[1, 2],
+        )
+    plt.close(ax.figure)

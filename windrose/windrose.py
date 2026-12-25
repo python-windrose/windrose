@@ -327,17 +327,6 @@ class WindroseAxes(PolarAxes):
         normed = kwargs.pop("normed", False)
         blowto = kwargs.pop("blowto", False)
 
-        # Calm condition, mask data if needed
-        calm_limit = kwargs.pop("calm_limit", None)
-        total = len(var)
-        if calm_limit is not None:
-            mask = var > calm_limit
-            self.calm_count = len(var) - np.count_nonzero(mask)
-            if normed:
-                self.calm_count = self.calm_count * 100 / len(var)
-            var = var[mask]
-            direction = direction[mask]
-
         # if weibull factors are entered overwrite direction and var
         if "weibull_factors" in kwargs or "mean_values" in kwargs:
             if "weibull_factors" in kwargs and "mean_values" in kwargs:
@@ -383,7 +372,26 @@ class WindroseAxes(PolarAxes):
                                 ),
                             )
                         windDirections.append(direction[dbin])
-                var, direction = windSpeeds, windDirections
+                if not windSpeeds:
+                    raise ValueError(
+                        "frequency produced no simulated wind speeds",
+                    )
+                var = np.asarray(windSpeeds)
+                direction = np.asarray(windDirections)
+
+        # Count observations after simulation, before filtering out calms.
+        calm_limit = kwargs.pop("calm_limit", None)
+        total = len(var)
+        if calm_limit is not None:
+            mask = var > calm_limit
+            remaining = np.count_nonzero(mask)
+            if remaining == 0:
+                raise ValueError("No wind speeds exceed calm_limit")
+            self.calm_count = total - remaining
+            if normed:
+                self.calm_count = self.calm_count * 100 / total
+            var = var[mask]
+            direction = direction[mask]
 
         # self.clear()
         kwargs.pop("zorder", None)
